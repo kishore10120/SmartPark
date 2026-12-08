@@ -1,0 +1,1337 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartPark | Smart Parking Management</title>
+
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Arial, sans-serif;
+        }
+
+        body {
+            background: #f4f7fb;
+            color: #172b4d;
+        }
+
+        nav {
+            background: white;
+            padding: 20px 8%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 12px #0001;
+        }
+
+        .logo {
+            font-size: 25px;
+            font-weight: bold;
+            color: #1769e0;
+        }
+
+        nav ul {
+            display: flex;
+            list-style: none;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        nav a {
+            text-decoration: none;
+            color: #344563;
+            font-weight: 500;
+        }
+
+        nav a:hover {
+            color: #1769e0;
+        }
+
+        .hero {
+            background: linear-gradient(120deg, #0d47a1, #1976d2);
+            color: white;
+            padding: 65px 8%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .hero h1 {
+            font-size: 40px;
+            margin-bottom: 18px;
+        }
+
+        .hero p {
+            line-height: 1.7;
+            margin-bottom: 25px;
+        }
+
+        .hero button {
+            background: white;
+            color: #1769e0;
+            border: 0;
+            padding: 14px 28px;
+            border-radius: 7px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .hero-icon {
+            font-size: 100px;
+        }
+
+        .container {
+            padding: 40px 8%;
+        }
+
+        .section-title {
+            font-size: 26px;
+            margin-bottom: 22px;
+        }
+
+        .stats, .parking-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 22px;
+            margin-bottom: 40px;
+        }
+
+        .stat-card, .parking-card, .admin-box {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 3px 15px #0001;
+        }
+
+        .stat-card h3 {
+            font-size: 15px;
+            color: #718096;
+            margin-bottom: 12px;
+        }
+
+        .stat-card p {
+            font-size: 30px;
+            font-weight: bold;
+            color: #1769e0;
+        }
+
+        .parking-card h3 {
+            margin-bottom: 12px;
+            overflow-wrap: anywhere;
+        }
+
+        .parking-card p {
+            color: #718096;
+            margin-bottom: 10px;
+            overflow-wrap: anywhere;
+        }
+
+        .available {
+            color: #16a34a !important;
+            font-weight: bold;
+        }
+
+        .book-btn, .add-btn, .login-btn, .logout-btn {
+            width: 100%;
+            padding: 12px;
+            margin-top: 15px;
+            background: #1769e0;
+            border: 0;
+            border-radius: 7px;
+            color: white;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .book-btn:disabled {
+            background: #999;
+            cursor: not-allowed;
+        }
+
+        .logout-btn {
+            background: #dc2626;
+            max-width: 130px;
+        }
+
+        .filter-bar {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .filter-bar input,
+        .filter-bar select {
+            width: 100%;
+            padding: 14px;
+            border: 1px solid #ccd5e0;
+            border-radius: 8px;
+            background: white;
+            font-size: 15px;
+        }
+
+        .filter-bar input:focus,
+        .filter-bar select:focus {
+            outline: 2px solid #1769e0;
+        }
+
+        .map-box {
+            background: white;
+            padding: 12px;
+            border-radius: 12px;
+            box-shadow: 0 3px 15px #0001;
+            margin-bottom: 40px;
+        }
+
+        #parkingMap {
+            height: 420px;
+            width: 100%;
+            border-radius: 9px;
+            z-index: 1;
+        }
+
+        #mapMessage {
+            color: #718096;
+            margin: 12px 5px 5px;
+            font-size: 14px;
+        }
+
+        .admin-box {
+            max-width: 650px;
+            margin-bottom: 45px;
+        }
+
+        .admin-box label {
+            display: block;
+            margin-top: 15px;
+            font-weight: 600;
+        }
+
+        .admin-box input,
+        .admin-box select {
+            width: 100%;
+            padding: 12px;
+            margin-top: 7px;
+            border: 1px solid #ccd5e0;
+            border-radius: 7px;
+        }
+
+        #adminMessage, #message, #loginMessage {
+            margin-top: 15px;
+            color: #1769e0;
+            overflow-wrap: anywhere;
+        }
+
+        .login-box {
+            max-width: 450px;
+            background: white;
+            padding: 28px;
+            border-radius: 12px;
+            box-shadow: 0 3px 15px #0001;
+        }
+
+        .login-box label {
+            display: block;
+            margin-top: 15px;
+            font-weight: 600;
+        }
+
+        .login-box input {
+            width: 100%;
+            padding: 13px;
+            margin-top: 7px;
+            border: 1px solid #ccd5e0;
+            border-radius: 7px;
+        }
+
+        .admin-status {
+            color: #16a34a;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+
+        .history-section {
+            margin: 45px 0;
+        }
+
+        .history-intro {
+            color: #718096;
+            margin-bottom: 18px;
+        }
+
+        .history-card {
+            background: white;
+            padding: 22px;
+            border-radius: 12px;
+            box-shadow: 0 3px 15px #0001;
+            margin-top: 15px;
+            border-left: 4px solid #1769e0;
+        }
+
+        .history-card h3 {
+            margin-bottom: 15px;
+            color: #1769e0;
+            overflow-wrap: anywhere;
+        }
+
+        .history-card p {
+            margin: 9px 0;
+            color: #52647d;
+            overflow-wrap: anywhere;
+        }
+
+        .history-empty {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            color: #718096;
+        }
+
+        .history-btn {
+            max-width: 220px;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 9999;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.6);
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            width: 100%;
+            max-width: 420px;
+            text-align: center;
+            box-shadow: 0 5px 25px #0003;
+        }
+
+        .success-icon {
+            font-size: 55px;
+            margin-bottom: 10px;
+        }
+
+        .modal-content h2 {
+            color: #16a34a;
+            margin-bottom: 15px;
+        }
+
+        .booking-details {
+            background: #f4f7fb;
+            padding: 18px;
+            border-radius: 10px;
+            text-align: left;
+            line-height: 2;
+            margin: 20px 0;
+            overflow-wrap: anywhere;
+        }
+
+        .close-btn {
+            background: #1769e0;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 7px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        footer {
+            background: #102b50;
+            color: white;
+            text-align: center;
+            padding: 22px;
+            line-height: 1.8;
+        }
+
+        @media(max-width: 700px) {
+            .hero {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 25px;
+            }
+
+            .stats, .parking-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .filter-bar {
+                grid-template-columns: 1fr;
+            }
+
+            nav {
+                flex-wrap: wrap;
+                gap: 15px;
+            }
+
+            nav ul {
+                gap: 15px;
+                flex-wrap: wrap;
+            }
+
+            .hero h1 {
+                font-size: 32px;
+            }
+
+            #parkingMap {
+                height: 320px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<nav>
+    <div class="logo">🚗 SmartPark</div>
+
+    <ul>
+        <li><a href="#">Home</a></li>
+        <li><a href="#parking">Parking</a></li>
+        <li><a href="#mapSection">Map</a></li>
+        <li><a href="#bookingHistory">Booking History</a></li>
+        <li><a href="#admin">Admin Login</a></li>
+        <li><a href="#about">About</a></li>
+    </ul>
+</nav>
+
+<section class="hero">
+    <div>
+        <h1>Find Your Perfect<br>Parking Space</h1>
+
+        <p>
+            Find available parking spaces, save time and enjoy
+            a hassle-free parking experience.
+        </p>
+
+        <button onclick="document.getElementById('parking').scrollIntoView({behavior:'smooth'})">
+            Find Parking →
+        </button>
+    </div>
+
+    <div class="hero-icon">🅿️</div>
+</section>
+
+<div class="container">
+
+    <h2 class="section-title">Parking Overview</h2>
+
+    <div class="stats">
+
+        <div class="stat-card">
+            <h3>Total Parking Records</h3>
+            <p id="total">0</p>
+        </div>
+
+        <div class="stat-card">
+            <h3>Available</h3>
+            <p id="availableCount">0</p>
+        </div>
+
+        <div class="stat-card">
+            <h3>Occupied</h3>
+            <p id="occupiedCount">0</p>
+        </div>
+
+    </div>
+
+    <section id="mapSection">
+
+        <h2 class="section-title">📍 Parking Locations on Map</h2>
+
+        <div class="map-box">
+            <div id="parkingMap"></div>
+            <p id="mapMessage">Loading parking locations...</p>
+        </div>
+
+    </section>
+
+    <section id="parking">
+
+        <h2 class="section-title">Parking Locations</h2>
+
+        <div class="filter-bar">
+
+            <input
+                    type="text"
+                    id="searchInput"
+                    placeholder="🔍 Search parking by location..."
+            >
+
+            <select id="vehicleFilter">
+                <option value="All">All Vehicles</option>
+                <option value="Car">Cars</option>
+                <option value="Bike">Bikes</option>
+                <option value="Bus">Buses</option>
+            </select>
+
+        </div>
+
+        <p id="message">Loading parking details...</p>
+
+        <div class="parking-grid" id="parkingList"></div>
+
+    </section>
+
+    <!-- BOOKING HISTORY -->
+    <section id="bookingHistory" class="history-section">
+
+        <h2 class="section-title">📋 Booking History</h2>
+
+        <p class="history-intro">
+            View all previously booked parking slots.
+        </p>
+
+        <button
+                class="book-btn history-btn"
+                onclick="loadBookingHistory()"
+        >
+            View Booking History
+        </button>
+
+        <div id="bookingHistoryList" style="margin-top:25px;">
+            <div class="history-empty">
+                Click the button to view your booking history.
+            </div>
+        </div>
+
+    </section>
+
+    <!-- ADMIN LOGIN -->
+    <section id="admin">
+
+        <h2 class="section-title">🔐 Admin Login</h2>
+
+        <div class="login-box" id="loginBox">
+
+            <p>
+                Login with your administrator account to manage parking locations.
+            </p>
+
+            <form id="loginForm">
+
+                <label>Username</label>
+
+                <input
+                        type="text"
+                        id="adminUsername"
+                        placeholder="Enter admin username"
+                        autocomplete="username"
+                        required
+                >
+
+                <label>Password</label>
+
+                <input
+                        type="password"
+                        id="adminPassword"
+                        placeholder="Enter admin password"
+                        autocomplete="current-password"
+                        required
+                >
+
+                <button type="submit" class="login-btn">
+                    Login as Admin
+                </button>
+
+            </form>
+
+            <p id="loginMessage"></p>
+
+        </div>
+
+        <!-- ADMIN PANEL -->
+
+        <div id="adminPanel" style="display:none;">
+
+            <div class="admin-box">
+
+                <p class="admin-status">
+                    ✅ Admin logged in successfully
+                </p>
+
+                <h3>Add New Parking Location</h3>
+
+                <form id="parkingForm">
+
+                    <label>Parking Location / Full Address</label>
+
+                    <input
+                            type="text"
+                            id="location"
+                            placeholder="Example: MG Road, Bengaluru"
+                            required
+                    >
+
+                    <label>Vehicle Type</label>
+
+                    <select id="vehicleType" required>
+                        <option value="">Select vehicle type</option>
+                        <option value="Car">Car</option>
+                        <option value="Bike">Bike</option>
+                        <option value="Bus">Bus</option>
+                    </select>
+
+                    <label>Price Per Hour (₹)</label>
+
+                    <input
+                            type="number"
+                            id="price"
+                            placeholder="Enter hourly price"
+                            min="1"
+                            required
+                    >
+
+                    <button type="submit" class="add-btn">
+                        + Add Parking Location
+                    </button>
+
+                </form>
+
+                <p id="adminMessage"></p>
+
+                <button
+                        type="button"
+                        class="logout-btn"
+                        onclick="logoutAdmin()"
+                >
+                    Logout
+                </button>
+
+            </div>
+
+        </div>
+
+    </section>
+
+</div>
+
+<!-- BOOKING CONFIRMATION POPUP -->
+
+<div class="modal" id="bookingModal">
+
+    <div class="modal-content">
+
+        <div class="success-icon">✅</div>
+
+        <h2>Booking Successful!</h2>
+
+        <p>Your parking slot has been booked.</p>
+
+        <div class="booking-details">
+
+            <p>
+                <b>Booking ID:</b>
+                <span id="bookingId"></span>
+            </p>
+
+            <p>
+                <b>Location:</b>
+                <span id="bookingLocation"></span>
+            </p>
+
+            <p>
+                <b>Vehicle:</b>
+                <span id="bookingVehicle"></span>
+            </p>
+
+            <p>
+                <b>Price:</b>
+                ₹<span id="bookingPrice"></span>/hour
+            </p>
+
+        </div>
+
+        <button class="close-btn" onclick="closeBookingModal()">
+            Done
+        </button>
+
+    </div>
+
+</div>
+
+<footer id="about">
+
+    <p>© 2026 SmartPark | Smart Parking Finder and Management System</p>
+    <p>Making Parking Easier, Faster and Smarter.</p>
+    <p>Powered by OpenStreetMap</p>
+
+</footer>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script>
+
+    // MAP INITIALIZATION
+
+    const map = L.map('parkingMap').setView([20.5937, 78.9629], 5);
+
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+        maxZoom: 19
+    }).addTo(map);
+
+    const markerLayer = L.layerGroup().addTo(map);
+
+    const geocodeCache = {};
+
+    let allParkingSlots = [];
+
+    // ADMIN LOGIN AUTHORIZATION
+
+    let adminAuthorization = null;
+
+    function delay(ms) {
+        return new Promise(resolve => setTimeout(resolve, ms));
+    }
+
+    // FIND LOCATION COORDINATES
+
+    async function findCoordinates(location) {
+
+        if (Object.prototype.hasOwnProperty.call(geocodeCache, location)) {
+            return geocodeCache[location];
+        }
+
+        try {
+
+            const url =
+                "https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q="
+                + encodeURIComponent(location + ", India");
+
+            const response = await fetch(url);
+
+            if (!response.ok) {
+                throw new Error("Location search failed");
+            }
+
+            const results = await response.json();
+
+            if (results.length > 0) {
+
+                const coordinates = {
+                    lat: Number(results[0].lat),
+                    lon: Number(results[0].lon)
+                };
+
+                geocodeCache[location] = coordinates;
+
+                return coordinates;
+            }
+
+            geocodeCache[location] = null;
+
+            return null;
+
+        } catch (error) {
+
+            console.error("Map location error:", error);
+
+            return null;
+        }
+    }
+
+    // ESCAPE HTML
+
+    function escapeHtml(value) {
+
+        return String(value).replace(/[&<>"']/g, function(character) {
+
+            return {
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#039;'
+            }[character];
+
+        });
+    }
+
+    // UPDATE MAP
+
+    async function updateMap(parkingSlots) {
+
+        markerLayer.clearLayers();
+
+        const mapMessage = document.getElementById("mapMessage");
+
+        mapMessage.textContent = "Finding parking locations...";
+
+        const locationsFound = [];
+
+        for (let i = 0; i < parkingSlots.length; i++) {
+
+            const slot = parkingSlots[i];
+
+            const coordinates = await findCoordinates(slot.location);
+
+            if (coordinates) {
+
+                const marker = L.marker([
+                    coordinates.lat,
+                    coordinates.lon
+                ]);
+
+                marker.bindPopup(`
+                    <b>${escapeHtml(slot.location)}</b><br>
+                    Vehicle: ${escapeHtml(slot.vehicleType)}<br>
+                    Price: ₹${slot.pricePerHour}/hour<br>
+                    Status: ${slot.available ? "Available" : "Occupied"}
+                `);
+
+                marker.addTo(markerLayer);
+
+                locationsFound.push([
+                    coordinates.lat,
+                    coordinates.lon
+                ]);
+            }
+
+            if (i < parkingSlots.length - 1) {
+                await delay(1100);
+            }
+        }
+
+        if (locationsFound.length > 0) {
+
+            if (locationsFound.length === 1) {
+
+                map.setView(locationsFound[0], 15);
+
+            } else {
+
+                map.fitBounds(locationsFound, {
+                    padding: [35, 35]
+                });
+            }
+
+            mapMessage.textContent =
+                locationsFound.length +
+                " parking location(s) displayed on the map.";
+
+        } else {
+
+            map.setView([20.5937, 78.9629], 5);
+
+            mapMessage.textContent =
+                "No map locations found. Enter a proper place name or full address.";
+        }
+    }
+
+    // DISPLAY PARKING CARDS
+
+    function displayParking(parkingSlots) {
+
+        const list = document.getElementById("parkingList");
+
+        const message = document.getElementById("message");
+
+        list.innerHTML = "";
+
+        if (parkingSlots.length === 0) {
+
+            message.textContent =
+                "No matching parking locations found. Try another search or filter.";
+
+            return;
+        }
+
+        message.textContent =
+            parkingSlots.length + " parking location(s) found.";
+
+        parkingSlots.forEach(slot => {
+
+            const card = document.createElement("div");
+
+            card.className = "parking-card";
+
+            const heading = document.createElement("h3");
+
+            heading.textContent = "📍 " + slot.location;
+
+            const vehicle = document.createElement("p");
+
+            vehicle.textContent = "Vehicle: " + slot.vehicleType;
+
+            const price = document.createElement("p");
+
+            price.textContent = "Price per hour: ₹" + slot.pricePerHour;
+
+            const status = document.createElement("p");
+
+            status.className = slot.available ? "available" : "";
+
+            status.textContent =
+                slot.available ? "● Available" : "● Occupied";
+
+            const button = document.createElement("button");
+
+            button.className = "book-btn";
+
+            button.textContent =
+                slot.available ? "Book Now" : "Unavailable";
+
+            button.disabled = !slot.available;
+
+            button.onclick = () => bookSlot(slot.id);
+
+            card.append(heading, vehicle, price, status, button);
+
+            list.appendChild(card);
+
+        });
+    }
+
+    // SEARCH AND FILTER
+
+    function filterParking() {
+
+        const searchText =
+            document.getElementById("searchInput").value
+                .trim()
+                .toLowerCase();
+
+        const selectedVehicle =
+            document.getElementById("vehicleFilter").value;
+
+        const filteredSlots = allParkingSlots.filter(slot => {
+
+            const matchesLocation =
+                slot.location.toLowerCase().includes(searchText);
+
+            const matchesVehicle =
+                selectedVehicle === "All" ||
+                slot.vehicleType.toLowerCase() === selectedVehicle.toLowerCase();
+
+            return matchesLocation && matchesVehicle;
+        });
+
+        displayParking(filteredSlots);
+    }
+
+    document.getElementById("searchInput")
+        .addEventListener("input", filterParking);
+
+    document.getElementById("vehicleFilter")
+        .addEventListener("change", filterParking);
+
+    // LOAD PARKING DATA
+
+    async function loadParking() {
+
+        const message = document.getElementById("message");
+
+        try {
+
+            const response = await fetch("/api/parking");
+
+            if (!response.ok) {
+                throw new Error("Loading failed");
+            }
+
+            allParkingSlots = await response.json();
+
+            const available =
+                allParkingSlots.filter(slot => slot.available).length;
+
+            const occupied =
+                allParkingSlots.length - available;
+
+            document.getElementById("total").textContent =
+                allParkingSlots.length;
+
+            document.getElementById("availableCount").textContent =
+                available;
+
+            document.getElementById("occupiedCount").textContent =
+                occupied;
+
+            filterParking();
+
+            if (allParkingSlots.length === 0) {
+
+                document.getElementById("mapMessage").textContent =
+                    "Add a parking location to display it on the map.";
+
+                markerLayer.clearLayers();
+
+                return;
+            }
+
+            await updateMap(allParkingSlots);
+
+        } catch (error) {
+
+            message.textContent =
+                "Unable to connect to the server. Make sure SmartPark is running.";
+
+            document.getElementById("mapMessage").textContent =
+                "Parking map could not be updated.";
+        }
+    }
+
+    // BOOK PARKING SLOT
+
+    async function bookSlot(id) {
+
+        const slot = allParkingSlots.find(item => item.id === id);
+
+        if (!slot) {
+
+            alert("Parking slot not found.");
+
+            return;
+        }
+
+        if (!confirm("Are you sure you want to book this parking slot?")) {
+            return;
+        }
+
+        try {
+
+            const response = await fetch(
+                `/api/parking/${id}/book`,
+                {
+                    method: "PUT"
+                }
+            );
+
+            if (!response.ok) {
+
+                alert("Unable to book this slot. It may already be booked.");
+
+                await loadParking();
+
+                return;
+            }
+
+            const bookedSlot = await response.json();
+
+            // GET THE ACTUAL BOOKING REFERENCE FROM DATABASE
+
+            let actualBookingId = "Saved successfully";
+
+            try {
+
+                const historyResponse = await fetch("/api/bookings");
+
+                if (historyResponse.ok) {
+
+                    const bookings = await historyResponse.json();
+
+                    const latestBooking = bookings
+                        .filter(item => item.parkingSlotId === bookedSlot.id)
+                        .sort((a, b) =>
+                            new Date(b.bookedAt) - new Date(a.bookedAt)
+                        )[0];
+
+                    if (latestBooking) {
+                        actualBookingId = latestBooking.bookingReference;
+                    }
+                }
+
+            } catch (historyError) {
+
+                console.error("Could not retrieve booking reference:", historyError);
+            }
+
+            document.getElementById("bookingId").textContent =
+                actualBookingId;
+
+            document.getElementById("bookingLocation").textContent =
+                bookedSlot.location;
+
+            document.getElementById("bookingVehicle").textContent =
+                bookedSlot.vehicleType;
+
+            document.getElementById("bookingPrice").textContent =
+                bookedSlot.pricePerHour;
+
+            document.getElementById("bookingModal").style.display = "flex";
+
+            await loadParking();
+
+        } catch (error) {
+
+            alert("Booking failed. Please try again.");
+        }
+    }
+
+    // CLOSE BOOKING POPUP
+
+    function closeBookingModal() {
+
+        document.getElementById("bookingModal").style.display = "none";
+    }
+
+    // LOAD BOOKING HISTORY FROM DATABASE
+
+    async function loadBookingHistory() {
+
+        const historyList =
+            document.getElementById("bookingHistoryList");
+
+        historyList.innerHTML =
+            '<div class="history-empty">Loading booking history...</div>';
+
+        try {
+
+            const response = await fetch("/api/bookings");
+
+            if (!response.ok) {
+                throw new Error("Unable to load booking history.");
+            }
+
+            const bookings = await response.json();
+
+            historyList.innerHTML = "";
+
+            if (bookings.length === 0) {
+
+                historyList.innerHTML = `
+                    <div class="history-empty">
+                        No bookings found yet. Book a parking slot to see your history here.
+                    </div>
+                `;
+
+                return;
+            }
+
+            bookings.sort((a, b) =>
+                new Date(b.bookedAt) - new Date(a.bookedAt)
+            );
+
+            bookings.forEach(booking => {
+
+                const card = document.createElement("div");
+
+                card.className = "history-card";
+
+                const title = document.createElement("h3");
+
+                title.textContent =
+                    "Booking ID: " + booking.bookingReference;
+
+                const location = document.createElement("p");
+
+                location.textContent =
+                    "📍 Location: " + booking.location;
+
+                const vehicle = document.createElement("p");
+
+                vehicle.textContent =
+                    "🚗 Vehicle: " + booking.vehicleType;
+
+                const price = document.createElement("p");
+
+                price.textContent =
+                    "💰 Price: ₹" + booking.pricePerHour + "/hour";
+
+                const date = document.createElement("p");
+
+                date.textContent =
+                    "📅 Booked on: " +
+                    new Date(booking.bookedAt).toLocaleString();
+
+                card.append(
+                    title,
+                    location,
+                    vehicle,
+                    price,
+                    date
+                );
+
+                historyList.appendChild(card);
+
+            });
+
+        } catch (error) {
+
+            historyList.innerHTML = `
+                <div class="history-empty">
+                    Unable to load booking history. Please check whether the server is running.
+                </div>
+            `;
+        }
+    }
+
+    // ADMIN LOGIN
+
+    document.getElementById("loginForm")
+        .addEventListener("submit", async function(event) {
+
+            event.preventDefault();
+
+            const username =
+                document.getElementById("adminUsername").value.trim();
+
+            const password =
+                document.getElementById("adminPassword").value;
+
+            const loginMessage =
+                document.getElementById("loginMessage");
+
+            loginMessage.style.color = "#1769e0";
+
+            loginMessage.textContent = "Checking login details...";
+
+            try {
+
+                const authorization =
+                    "Basic " + btoa(username + ":" + password);
+
+                const response = await fetch("/api/admin/check", {
+
+                    method: "GET",
+
+                    headers: {
+                        "Authorization": authorization
+                    }
+
+                });
+
+                if (!response.ok) {
+                    throw new Error("Invalid username or password");
+                }
+
+                adminAuthorization = authorization;
+
+                document.getElementById("loginBox").style.display = "none";
+
+                document.getElementById("adminPanel").style.display = "block";
+
+                document.getElementById("loginForm").reset();
+
+                loginMessage.textContent = "";
+
+            } catch (error) {
+
+                adminAuthorization = null;
+
+                loginMessage.style.color = "#dc2626";
+
+                loginMessage.textContent =
+                    "Incorrect username or password. Please try again.";
+            }
+        });
+
+    // ADMIN LOGOUT
+
+    function logoutAdmin() {
+
+        adminAuthorization = null;
+
+        document.getElementById("adminPanel").style.display = "none";
+
+        document.getElementById("loginBox").style.display = "block";
+
+        document.getElementById("parkingForm").reset();
+
+        document.getElementById("adminMessage").textContent = "";
+
+        document.getElementById("loginMessage").textContent =
+            "You have logged out successfully.";
+    }
+
+    // ADMIN: ADD PARKING LOCATION
+
+    document.getElementById("parkingForm")
+        .addEventListener("submit", async function(event) {
+
+            event.preventDefault();
+
+            const adminMessage =
+                document.getElementById("adminMessage");
+
+            if (!adminAuthorization) {
+
+                adminMessage.textContent =
+                    "Please login as admin first.";
+
+                return;
+            }
+
+            const parkingData = {
+
+                location:
+                    document.getElementById("location").value.trim(),
+
+                vehicleType:
+                document.getElementById("vehicleType").value,
+
+                pricePerHour:
+                    Number(document.getElementById("price").value),
+
+                available: true
+            };
+
+            try {
+
+                const response = await fetch("/api/parking", {
+
+                    method: "POST",
+
+                    headers: {
+
+                        "Content-Type": "application/json",
+
+                        "Authorization": adminAuthorization
+                    },
+
+                    body: JSON.stringify(parkingData)
+                });
+
+                if (response.status === 401 || response.status === 403) {
+
+                    throw new Error(
+                        "Admin login expired or access denied. Please login again."
+                    );
+                }
+
+                if (!response.ok) {
+
+                    throw new Error("Could not save parking location.");
+                }
+
+                adminMessage.style.color = "#16a34a";
+
+                adminMessage.textContent =
+                    "Parking location added successfully!";
+
+                this.reset();
+
+                await loadParking();
+
+            } catch (error) {
+
+                adminMessage.style.color = "#dc2626";
+
+                adminMessage.textContent = error.message;
+
+                if (error.message.includes("login expired")) {
+                    logoutAdmin();
+                }
+            }
+        });
+
+    // START APPLICATION
+
+    loadParking();
+
+</script>
+
+</body>
+</html>
